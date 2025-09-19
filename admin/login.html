@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход в админ панель - Rust Shop</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/admin.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 2rem;
+        }
+        
+        .login-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 3rem;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+        
+        .login-logo {
+            margin-bottom: 2rem;
+        }
+        
+        .login-logo i {
+            font-size: 4rem;
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+        
+        .login-logo h1 {
+            margin: 0;
+            color: #2c3e50;
+            font-size: 1.8rem;
+        }
+        
+        .login-logo p {
+            margin: 0.5rem 0 0 0;
+            color: #6c757d;
+        }
+        
+        .steam-login-btn {
+            background: linear-gradient(135deg, #171a21 0%, #2a475e 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        
+        .steam-login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        
+        .steam-login-btn i {
+            font-size: 1.5rem;
+        }
+        
+        .admin-info {
+            margin-top: 2rem;
+            padding: 1rem;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .admin-info h3 {
+            margin: 0 0 0.5rem 0;
+            color: #2c3e50;
+            font-size: 1rem;
+        }
+        
+        .admin-info p {
+            margin: 0;
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        
+        .loading {
+            display: none;
+            margin-top: 1rem;
+        }
+        
+        .loading i {
+            font-size: 1.5rem;
+            color: #667eea;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .error-message {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            display: none;
+        }
+        
+        .success-message {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-logo">
+                <i class="fas fa-shield-alt"></i>
+                <h1>Админ панель</h1>
+                <p>Rust Shop Management</p>
+            </div>
+            
+            <div class="admin-info">
+                <h3><i class="fas fa-info-circle"></i> Информация</h3>
+                <p>Для входа в админ панель необходимо иметь права администратора. Войдите через Steam для проверки прав доступа.</p>
+            </div>
+            
+            <button class="steam-login-btn" onclick="loginWithSteam()">
+                <i class="fab fa-steam"></i>
+                Войти через Steam
+            </button>
+            
+            <div class="loading" id="loading">
+                <i class="fas fa-spinner"></i>
+                <p>Проверка прав доступа...</p>
+            </div>
+            
+            <div class="error-message" id="errorMessage">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span id="errorText"></span>
+            </div>
+            
+            <div class="success-message" id="successMessage">
+                <i class="fas fa-check-circle"></i>
+                <span id="successText"></span>
+            </div>
+            
+            <div style="margin-top: 2rem; text-align: center;">
+                <a href="../index.html" style="color: #6c757d; text-decoration: none;">
+                    <i class="fas fa-arrow-left"></i>
+                    Вернуться на главную
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/steam-auth.js"></script>
+    <script>
+        // Проверка, авторизован ли пользователь
+        document.addEventListener('DOMContentLoaded', function() {
+            const token = localStorage.getItem('admin_token');
+            if (token) {
+                // Проверяем токен
+                checkAdminToken(token);
+            }
+        });
+
+        // Вход через Steam
+        function loginWithSteam() {
+            showLoading();
+            hideMessages();
+            
+            // Перенаправляем на Steam OpenID
+            const steamAuth = new SteamAuth();
+            steamAuth.loginWithSteam();
+        }
+
+        // Проверка админского токена
+        async function checkAdminToken(token) {
+            try {
+                const response = await fetch('/api/admin/verify', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Пользователь авторизован как админ
+                    showSuccess('Добро пожаловать, ' + data.user.display_name + '!');
+                    setTimeout(() => {
+                        window.location.href = '../admin.html';
+                    }, 1500);
+                } else {
+                    // Токен недействителен
+                    localStorage.removeItem('admin_token');
+                    hideLoading();
+                }
+            } catch (error) {
+                console.error('Token check error:', error);
+                localStorage.removeItem('admin_token');
+                hideLoading();
+            }
+        }
+
+        // Обработка возврата от Steam
+        function handleSteamCallback() {
+            const urlParams = new URLSearchParams(window.location.search);
+            
+            if (urlParams.get('openid.mode') === 'id_res') {
+                // Обрабатываем ответ от Steam
+                processSteamResponse();
+            }
+        }
+
+        // Обработка ответа от Steam
+        async function processSteamResponse() {
+            try {
+                showLoading();
+                hideMessages();
+                
+                const response = await fetch('/api/auth/steam/verify', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: new URLSearchParams(window.location.search).toString()
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Сохраняем токен
+                    localStorage.setItem('admin_token', data.token);
+                    
+                    // Проверяем, является ли пользователь админом
+                    const adminResponse = await fetch('/api/admin/verify', {
+                        method: 'GET',
+                        headers: {
+                            'Authorization': `Bearer ${data.token}`
+                        }
+                    });
+                    
+                    const adminData = await adminResponse.json();
+                    
+                    if (adminData.success) {
+                        showSuccess('Добро пожаловать, ' + data.user.name + '!');
+                        setTimeout(() => {
+                            window.location.href = '../admin.html';
+                        }, 1500);
+                    } else {
+                        showError('У вас нет прав доступа к админ панели. Обратитесь к администратору сервера.');
+                        localStorage.removeItem('admin_token');
+                    }
+                } else {
+                    showError('Ошибка аутентификации Steam: ' + data.error);
+                }
+            } catch (error) {
+                console.error('Steam response error:', error);
+                showError('Ошибка обработки ответа от Steam');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Показать загрузку
+        function showLoading() {
+            document.getElementById('loading').style.display = 'block';
+        }
+
+        // Скрыть загрузку
+        function hideLoading() {
+            document.getElementById('loading').style.display = 'none';
+        }
+
+        // Показать ошибку
+        function showError(message) {
+            document.getElementById('errorText').textContent = message;
+            document.getElementById('errorMessage').style.display = 'block';
+        }
+
+        // Показать успех
+        function showSuccess(message) {
+            document.getElementById('successText').textContent = message;
+            document.getElementById('successMessage').style.display = 'block';
+        }
+
+        // Скрыть сообщения
+        function hideMessages() {
+            document.getElementById('errorMessage').style.display = 'none';
+            document.getElementById('successMessage').style.display = 'none';
+        }
+
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', function() {
+            handleSteamCallback();
+        });
+    </script>
+</body>
+</html>

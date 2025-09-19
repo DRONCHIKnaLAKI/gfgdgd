@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ панель - Rust Shop</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/admin.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="admin-body">
+    <!-- Admin Header -->
+    <header class="admin-header">
+        <div class="admin-header-content">
+            <div class="admin-logo">
+                <i class="fas fa-cog"></i>
+                <span>Админ панель</span>
+            </div>
+            <div class="admin-user">
+                <img id="adminAvatar" src="https://via.placeholder.com/40x40/2c3e50/ffffff?text=A" alt="Admin" class="admin-avatar">
+                <span id="adminName">Администратор</span>
+                <button class="btn btn-secondary btn-small" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Выйти
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Admin Sidebar -->
+    <aside class="admin-sidebar">
+        <nav class="admin-nav">
+            <ul class="admin-nav-list">
+                <li class="admin-nav-item">
+                    <a href="#dashboard" class="admin-nav-link active" onclick="showSection('dashboard')">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Панель управления</span>
+                    </a>
+                </li>
+                <li class="admin-nav-item">
+                    <a href="#servers" class="admin-nav-link" onclick="showSection('servers')">
+                        <i class="fas fa-server"></i>
+                        <span>Серверы</span>
+                    </a>
+                </li>
+                <li class="admin-nav-item">
+                    <a href="#items" class="admin-nav-link" onclick="showSection('items')">
+                        <i class="fas fa-box"></i>
+                        <span>Товары</span>
+                    </a>
+                </li>
+                <li class="admin-nav-item">
+                    <a href="#categories" class="admin-nav-link" onclick="showSection('categories')">
+                        <i class="fas fa-tags"></i>
+                        <span>Категории</span>
+                    </a>
+                </li>
+                <li class="admin-nav-item">
+                    <a href="#orders" class="admin-nav-link" onclick="showSection('orders')">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span>Заказы</span>
+                    </a>
+                </li>
+                <li class="admin-nav-item">
+                    <a href="#players" class="admin-nav-link" onclick="showSection('players')">
+                        <i class="fas fa-users"></i>
+                        <span>Игроки</span>
+                    </a>
+                </li>
+                <li class="admin-nav-item">
+                    <a href="#vip" class="admin-nav-link" onclick="showSection('vip')">
+                        <i class="fas fa-crown"></i>
+                        <span>VIP статусы</span>
+                    </a>
+                </li>
+                <li class="admin-nav-item">
+                    <a href="#payments" class="admin-nav-link" onclick="showSection('payments')">
+                        <i class="fas fa-credit-card"></i>
+                        <span>Платежи</span>
+                    </a>
+                </li>
+                <li class="admin-nav-item">
+                    <a href="#settings" class="admin-nav-link" onclick="showSection('settings')">
+                        <i class="fas fa-cog"></i>
+                        <span>Настройки</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- Admin Main Content -->
+    <main class="admin-main">
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="admin-section active">
+            <div class="admin-section-header">
+                <h1>Панель управления</h1>
+                <p>Обзор статистики и активности магазина</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="totalPlayers">0</h3>
+                        <p>Всего игроков</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-shopping-cart"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="totalOrders">0</h3>
+                        <p>Всего заказов</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-ruble-sign"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="totalRevenue">0 ₽</h3>
+                        <p>Общая выручка</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-crown"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="activeVip">0</h3>
+                        <p>Активных VIP</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="dashboard-card">
+                    <h3>Последние заказы</h3>
+                    <div id="recentOrders" class="recent-orders">
+                        <!-- Загружается через JavaScript -->
+                    </div>
+                </div>
+                <div class="dashboard-card">
+                    <h3>Популярные товары</h3>
+                    <div id="popularItems" class="popular-items">
+                        <!-- Загружается через JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Servers Section -->
+        <section id="servers" class="admin-section">
+            <div class="admin-section-header">
+                <h1>Управление серверами</h1>
+                <button class="btn btn-primary" onclick="showAddServerModal()">
+                    <i class="fas fa-plus"></i>
+                    Добавить сервер
+                </button>
+            </div>
+
+            <div class="admin-table-container">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Название</th>
+                            <th>IP адрес</th>
+                            <th>Онлайн</th>
+                            <th>Статус</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="serversTable">
+                        <!-- Загружается через JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Items Section -->
+        <section id="items" class="admin-section">
+            <div class="admin-section-header">
+                <h1>Управление товарами</h1>
+                <button class="btn btn-primary" onclick="showAddItemModal()">
+                    <i class="fas fa-plus"></i>
+                    Добавить товар
+                </button>
+            </div>
+
+            <div class="admin-filters">
+                <select id="itemCategoryFilter" onchange="filterItems()">
+                    <option value="">Все категории</option>
+                </select>
+                <input type="text" id="itemSearchInput" placeholder="Поиск товаров..." onkeyup="filterItems()">
+            </div>
+
+            <div class="admin-table-container">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Изображение</th>
+                            <th>Название</th>
+                            <th>Категория</th>
+                            <th>Цена</th>
+                            <th>Тип</th>
+                            <th>Статус</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="itemsTable">
+                        <!-- Загружается через JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Categories Section -->
+        <section id="categories" class="admin-section">
+            <div class="admin-section-header">
+                <h1>Управление категориями</h1>
+                <button class="btn btn-primary" onclick="showAddCategoryModal()">
+                    <i class="fas fa-plus"></i>
+                    Добавить категорию
+                </button>
+            </div>
+
+            <div class="admin-table-container">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Название</th>
+                            <th>Slug</th>
+                            <th>Иконка</th>
+                            <th>Порядок</th>
+                            <th>Статус</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="categoriesTable">
+                        <!-- Загружается через JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Orders Section -->
+        <section id="orders" class="admin-section">
+            <div class="admin-section-header">
+                <h1>Управление заказами</h1>
+            </div>
+
+            <div class="admin-filters">
+                <select id="orderStatusFilter" onchange="filterOrders()">
+                    <option value="">Все статусы</option>
+                    <option value="pending">Ожидает</option>
+                    <option value="processing">Обрабатывается</option>
+                    <option value="delivered">Доставлен</option>
+                    <option value="failed">Ошибка</option>
+                </select>
+                <input type="text" id="orderSearchInput" placeholder="Поиск по Steam ID..." onkeyup="filterOrders()">
+            </div>
+
+            <div class="admin-table-container">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>ID заказа</th>
+                            <th>Steam ID</th>
+                            <th>Сумма</th>
+                            <th>Статус</th>
+                            <th>Платеж</th>
+                            <th>Дата</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ordersTable">
+                        <!-- Загружается через JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Players Section -->
+        <section id="players" class="admin-section">
+            <div class="admin-section-header">
+                <h1>Управление игроками</h1>
+            </div>
+
+            <div class="admin-filters">
+                <input type="text" id="playerSearchInput" placeholder="Поиск по Steam ID или имени..." onkeyup="filterPlayers()">
+            </div>
+
+            <div class="admin-table-container">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Steam ID</th>
+                            <th>Имя</th>
+                            <th>Email</th>
+                            <th>Заказов</th>
+                            <th>Потрачено</th>
+                            <th>VIP статус</th>
+                            <th>Последний вход</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="playersTable">
+                        <!-- Загружается через JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- VIP Section -->
+        <section id="vip" class="admin-section">
+            <div class="admin-section-header">
+                <h1>Управление VIP статусами</h1>
+                <button class="btn btn-primary" onclick="showAddVipModal()">
+                    <i class="fas fa-plus"></i>
+                    Выдать VIP
+                </button>
+            </div>
+
+            <div class="admin-table-container">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Steam ID</th>
+                            <th>Имя</th>
+                            <th>VIP тип</th>
+                            <th>Начало</th>
+                            <th>Окончание</th>
+                            <th>Статус</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="vipTable">
+                        <!-- Загружается через JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Payments Section -->
+        <section id="payments" class="admin-section">
+            <div class="admin-section-header">
+                <h1>Управление платежами</h1>
+            </div>
+
+            <div class="admin-filters">
+                <select id="paymentStatusFilter" onchange="filterPayments()">
+                    <option value="">Все статусы</option>
+                    <option value="pending">Ожидает</option>
+                    <option value="paid">Оплачен</option>
+                    <option value="failed">Ошибка</option>
+                    <option value="refunded">Возврат</option>
+                </select>
+                <select id="paymentMethodFilter" onchange="filterPayments()">
+                    <option value="">Все методы</option>
+                    <option value="qiwi">QIWI</option>
+                    <option value="yandex">Яндекс.Деньги</option>
+                    <option value="webmoney">WebMoney</option>
+                    <option value="card">Банковская карта</option>
+                    <option value="antilopay">Antilopay</option>
+                </select>
+            </div>
+
+            <div class="admin-table-container">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>ID платежа</th>
+                            <th>Заказ</th>
+                            <th>Steam ID</th>
+                            <th>Сумма</th>
+                            <th>Метод</th>
+                            <th>Статус</th>
+                            <th>Дата</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="paymentsTable">
+                        <!-- Загружается через JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Settings Section -->
+        <section id="settings" class="admin-section">
+            <div class="admin-section-header">
+                <h1>Настройки системы</h1>
+            </div>
+
+            <div class="settings-grid">
+                <div class="settings-card">
+                    <h3>Основные настройки</h3>
+                    <form id="generalSettingsForm">
+                        <div class="form-group">
+                            <label>Название магазина</label>
+                            <input type="text" id="shopName" name="shop_name" value="">
+                        </div>
+                        <div class="form-group">
+                            <label>URL магазина</label>
+                            <input type="url" id="shopUrl" name="shop_url" value="">
+                        </div>
+                        <div class="form-group">
+                            <label>Email поддержки</label>
+                            <input type="email" id="shopEmail" name="shop_email" value="">
+                        </div>
+                        <div class="form-group">
+                            <label>Валюта</label>
+                            <select id="shopCurrency" name="shop_currency">
+                                <option value="RUB">Рубль (RUB)</option>
+                                <option value="USD">Доллар (USD)</option>
+                                <option value="EUR">Евро (EUR)</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Сохранить</button>
+                    </form>
+                </div>
+
+                <div class="settings-card">
+                    <h3>Настройки Antilopay</h3>
+                    <form id="antilopaySettingsForm">
+                        <div class="form-group">
+                            <label>API ключ</label>
+                            <input type="text" id="antilopayApiKey" name="antilopay_api_key" value="">
+                        </div>
+                        <div class="form-group">
+                            <label>Секретный ключ</label>
+                            <input type="password" id="antilopaySecretKey" name="antilopay_secret_key" value="">
+                        </div>
+                        <div class="form-group">
+                            <label>ID магазина</label>
+                            <input type="text" id="antilopayShopId" name="antilopay_shop_id" value="">
+                        </div>
+                        <div class="form-group">
+                            <label>Тестовый режим</label>
+                            <input type="checkbox" id="antilopayTestMode" name="antilopay_test_mode">
+                        </div>
+                        <button type="submit" class="btn btn-primary">Сохранить</button>
+                    </form>
+                </div>
+
+                <div class="settings-card">
+                    <h3>Настройки Steam</h3>
+                    <form id="steamSettingsForm">
+                        <div class="form-group">
+                            <label>Steam API ключ</label>
+                            <input type="text" id="steamApiKey" name="steam_api_key" value="">
+                        </div>
+                        <div class="form-group">
+                            <label>Домен для возврата</label>
+                            <input type="url" id="steamReturnUrl" name="steam_return_url" value="">
+                        </div>
+                        <button type="submit" class="btn btn-primary">Сохранить</button>
+                    </form>
+                </div>
+
+                <div class="settings-card">
+                    <h3>Настройки уведомлений</h3>
+                    <form id="notificationSettingsForm">
+                        <div class="form-group">
+                            <label>Discord Webhook URL</label>
+                            <input type="url" id="discordWebhook" name="discord_webhook" value="">
+                        </div>
+                        <div class="form-group">
+                            <label>Email уведомления</label>
+                            <input type="checkbox" id="emailNotifications" name="email_notifications" checked>
+                        </div>
+                        <div class="form-group">
+                            <label>Discord уведомления</label>
+                            <input type="checkbox" id="discordNotifications" name="discord_notifications">
+                        </div>
+                        <button type="submit" class="btn btn-primary">Сохранить</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modals -->
+    <div id="addServerModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Добавить сервер</h3>
+                <span class="close" onclick="closeModal('addServerModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="addServerForm">
+                    <div class="form-group">
+                        <label>Название сервера</label>
+                        <input type="text" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>IP адрес</label>
+                        <input type="text" name="ip" placeholder="127.0.0.1:28015" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Максимум игроков</label>
+                        <input type="number" name="max_players" value="100" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Размер карты</label>
+                        <input type="text" name="map_size" value="3650">
+                    </div>
+                    <div class="form-group">
+                        <label>Режим</label>
+                        <select name="mode">
+                            <option value="PVP">PVP</option>
+                            <option value="PVE">PVE</option>
+                            <option value="RP">RP</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Рейты</label>
+                        <input type="text" name="rates" value="x2">
+                    </div>
+                    <div class="form-group">
+                        <label>Зеленая зона</label>
+                        <input type="number" name="green_zone" value="32">
+                    </div>
+                    <div class="form-group">
+                        <label>Активен</label>
+                        <input type="checkbox" name="is_active" checked>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal('addServerModal')">Отмена</button>
+                        <button type="submit" class="btn btn-primary">Добавить</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="addItemModal" class="modal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3>Добавить товар</h3>
+                <span class="close" onclick="closeModal('addItemModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="addItemForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Название товара</label>
+                            <input type="text" name="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Категория</label>
+                            <select name="category_id" required>
+                                <option value="">Выберите категорию</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Описание</label>
+                        <textarea name="description" rows="3"></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Тип товара</label>
+                            <select name="item_type" required onchange="toggleItemFields()">
+                                <option value="item">Предмет</option>
+                                <option value="vip">VIP статус</option>
+                                <option value="kit">Кит</option>
+                                <option value="command">Команда</option>
+                                <option value="money">Деньги</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="itemIdGroup">
+                            <label>ID предмета в Rust</label>
+                            <input type="text" name="item_id" placeholder="rifle.ak">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Цена</label>
+                            <input type="number" name="price" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Старая цена</label>
+                            <input type="number" name="old_price" step="0.01">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Количество</label>
+                            <input type="number" name="quantity" value="1" min="1">
+                        </div>
+                        <div class="form-group">
+                            <label>Максимальное количество</label>
+                            <input type="number" name="max_quantity" value="100" min="1">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>URL изображения</label>
+                        <input type="url" name="image_url" placeholder="https://example.com/image.jpg">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Популярный товар</label>
+                            <input type="checkbox" name="is_popular">
+                        </div>
+                        <div class="form-group">
+                            <label>Рекомендуемый</label>
+                            <input type="checkbox" name="is_featured">
+                        </div>
+                        <div class="form-group">
+                            <label>Активен</label>
+                            <input type="checkbox" name="is_active" checked>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Порядок сортировки</label>
+                        <input type="number" name="sort_order" value="0">
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal('addItemModal')">Отмена</button>
+                        <button type="submit" class="btn btn-primary">Добавить</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="addCategoryModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Добавить категорию</h3>
+                <span class="close" onclick="closeModal('addCategoryModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="addCategoryForm">
+                    <div class="form-group">
+                        <label>Название категории</label>
+                        <input type="text" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Slug (URL)</label>
+                        <input type="text" name="slug" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Описание</label>
+                        <textarea name="description" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Иконка (Font Awesome класс)</label>
+                        <input type="text" name="icon" placeholder="fas fa-box">
+                    </div>
+                    <div class="form-group">
+                        <label>Порядок сортировки</label>
+                        <input type="number" name="sort_order" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Активна</label>
+                        <input type="checkbox" name="is_active" checked>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal('addCategoryModal')">Отмена</button>
+                        <button type="submit" class="btn btn-primary">Добавить</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="addVipModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Выдать VIP статус</h3>
+                <span class="close" onclick="closeModal('addVipModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="addVipForm">
+                    <div class="form-group">
+                        <label>Steam ID игрока</label>
+                        <input type="text" name="steam_id" placeholder="76561198000000000" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Тип VIP</label>
+                        <select name="vip_type" required>
+                            <option value="vip">VIP</option>
+                            <option value="vip+">VIP+</option>
+                            <option value="vip++">VIP++</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Количество дней</label>
+                        <input type="number" name="days" value="30" min="1" required>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal('addVipModal')">Отмена</button>
+                        <button type="submit" class="btn btn-primary">Выдать VIP</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <span>Загрузка...</span>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script src="js/admin.js"></script>
+    <script src="js/steam-auth.js"></script>
+    <script src="js/antilopay.js"></script>
+</body>
+</html>
